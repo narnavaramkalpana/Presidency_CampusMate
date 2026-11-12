@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/assets/presidency_crest_symbol.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Building a FAQ Chatbot for a College Website. Approved sample knowledge base of 265 verified FAQs, intent & retrieval engine, safe fallback responses, and live campus demo." />
+    <title>College FAQ Chatbot – Building a FAQ Chatbot for a College Website</title>
+  </head>
+  <body>
+    <div id="root">
+      <main style="font-family: system-ui, -apple-system, sans-serif; max-width: 900px; margin: 40px auto; padding: 24px; color: #0f172a; line-height: 1.6;">
+        <header style="border-bottom: 2px solid #2563eb; padding-bottom: 16px; margin-bottom: 24px;">
+          <h1 style="color: #091b33; margin: 0 0 8px 0; font-size: 30px;">College FAQ Chatbot</h1>
+          <p style="color: #475569; margin: 0; font-size: 16px;">Building a FAQ Chatbot for a College Website • Approved Sample Knowledge Base & Retrieval System</p>
+          <p style="color: #2563eb; font-weight: 600; font-size: 14px; margin-top: 4px;">Presidency University Bengaluru • Live on Cloudflare Edge</p>
+        </header>
+
+        <section style="margin-bottom: 28px;">
+          <h2 style="color: #091b33; font-size: 22px;">1. Project Overview & Problem Statement</h2>
+          <p>
+            Presidency University (65+ acre campus in Rajanakunte, Bengaluru) accommodates thousands of students across 8 academic schools. Prospective students, parents, and visitors frequently struggle to find fast, verified information on 2026-27 admissions, KCET/COMEDK cutoffs, fee structures, up to 50% merit scholarships, hostel amenities, commuter bus routes, and exact building/floor physical locations (cafeteria, admissions block, labs, ATMs).
+          </p>
+          <p>
+            <strong>College FAQ Chatbot</strong> resolves this by providing a unified web platform with an intelligent, zero-latency natural language assistant, built on an approved curated knowledge base of 265 verified university records.
+          </p>
+        </section>
+
+        <section style="margin-bottom: 28px;">
+          <h2 style="color: #091b33; font-size: 22px;">2. Confirmed System Architecture & Tech Stack</h2>
+          <ul>
+            <li><strong>Frontend Framework:</strong> React 19 Single Page Application (SPA), Vite 8 build tooling, modern ES modules.</li>
+            <li><strong>Styling & UI Design:</strong> Tailwind CSS with custom responsive layout, navy-blue and royal-blue university theme, Lucide icons.</li>
+            <li><strong>AI Retrieval Engine:</strong> Client-side TF-IDF-inspired cosine similarity engine with domain synonym expansion, conversational filler filtering, typo tolerance (Levenshtein distance), and location intent weighting.</li>
+            <li><strong>Knowledge Base:</strong> Structured in-memory JavaScript dataset containing 265 verified Q&A entries, categorised across 8 academic schools and 12 campus operations.</li>
+            <li><strong>Voice Interaction:</strong> Web Speech API integration for direct speech-to-text voice queries.</li>
+            <li><strong>Deployment Platform:</strong> Cloudflare Workers & Pages Edge Network with global SSL/HTTPS termination and SPA URL fallback routing.</li>
+          </ul>
+        </section>
+
+        <section style="margin-bottom: 28px;">
+          <h2 style="color: #091b33; font-size: 22px;">3. Key Implemented Modules & Confirmed Features</h2>
+          <ul>
+            <li><strong>Campus Navigation & Locations:</strong> Precise floor and block directions for Cafeteria/Food Court, Dr. APJ Abdul Kalam Central Library, Admissions Office (Block A), Hostels, Health Clinic, Bank of Baroda ATM, and Sports Arena.</li>
+            <li><strong>Academic Program Guidance:</strong> Multidisciplinary exploration for 80+ programs across School of Engineering (B.Tech CSE, AI/ML, Mechatronics, Robotics), School of Management (MBA/BBA), School of Law (5-Year Integrated BCI-approved BA/BBA/B.Com LL.B), Design (B.Des), Computer Applications (BCA/MCA), and Allied Health Sciences.</li>
+            <li><strong>Admissions & Fee Intelligence:</strong> Clear 5-step admission roadmap, KCET/COMEDK criteria, fee structures, and Presidential Scholarship tiers (up to 50% waiver for 90%+ scores).</li>
+            <li><strong>Living & Transit Guides:</strong> Biometric hostels (AC/non-AC rooms, 4-meal daily mess) and 50+ commuter bus routes covering Greater Bengaluru.</li>
+            <li><strong>Career & Placements:</strong> ₹13.58 LPA highest package, 97% placement record, and 550+ visiting recruiters.</li>
+          </ul>
+        </section>
+
+        <noscript>
+          <div style="background: #f1f5f9; padding: 16px; border-radius: 8px; border-left: 4px solid #2563eb;">
+            <p style="margin: 0; color: #334155;"><strong>Note:</strong> JavaScript is required to launch the interactive live AI chatbot experience in your browser. All content above is verified directly from the source code repository.</p>
+          </div>
+        </noscript>
+      </main>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

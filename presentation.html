@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Presentation: Building a FAQ Chatbot for a College Website</title>
+  <style>
+    :root {
+      --navy: #091b33;
+      --dark-blue: #0e2a52;
+      --blue: #2563eb;
+      --light-blue: #dbeafe;
+      --slate: #475569;
+      --light-bg: #f8fafc;
+      --card-border: #e2e8f0;
+      --gold: #eab308;
+      --green: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: #0f172a;
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .slide-deck {
+      width: 100%;
+      max-width: 1100px;
+      aspect-ratio: 16 / 9;
+      background: var(--light-bg);
+      border-radius: 20px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      padding: 40px 50px;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    /* Dark Slide Theme (Slide 1 & 12) */
+    .slide-dark {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--dark-blue) 100%);
+      color: white;
+    }
+
+    .top-accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #3b82f6, #60a5fa, #3b82f6);
+    }
+
+    .slide-header {
+      margin-bottom: 24px;
+    }
+
+    .slide-category {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+
+    .slide-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.5px;
+    }
+
+    .slide-dark .slide-title {
+      color: white;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 18px;
+      flex: 1;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .card-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--blue);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      display: inline-block;
+    }
+
+    .card-list {
+      list-style: none;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--slate);
+    }
+
+    .card-list li {
+      position: relative;
+      padding-left: 14px;
+      margin-bottom: 8px;
+    }
+
+    .card-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--blue);
+      font-weight: bold;
+    }
+
+    /* Controls bar */
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 1100px;
+      margin-top: 16px;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      background: #1e293b;
+      color: white;
+      border: 1px solid #334155;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .presenter-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      border-radius: 14px;
+      padding: 22px 28px;
+      margin-top: 24px;
+    }
+
+    .presenter-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 6px;
+    }
+
+    .presenter-meta {
+      font-size: 14px;
+      color: #93c5fd;
+      font-weight: 500;
+    }
+
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+      }
+      .controls {
+        display: none;
+      }
+      .slide-deck {
+        box-shadow: none;
+        border-radius: 0;
+      }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        height: 100vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="slide-deck" id="slideDeck">
+    <div class="top-accent"></div>
+
+    <!-- SLIDE 1: TITLE SLIDE -->
+    <div class="slide slide-dark active" data-slide="1">
+      <div style="margin-top: 40px;">
+        <div style="font-size: 13px; font-weight: 700; color: #93c5fd; letter-spacing: 2px; text-transform: uppercase;">
+          Presidency University, Bengaluru • Cloud Computing CA-3 Project
+        </div>
+        <h1 style="font-size: 42px; font-weight: 800; color: white; margin: 16px 0 12px; line-height: 1.15;">
+          Building a FAQ Chatbot for a College Website
+        </h1>
+        <p style="font-size: 18px; color: #cbd5e1; max-width: 800px; line-height: 1.4;">
+          Approved Sample Knowledge Base Retrieval Engine, Intent Classification, Safe Fallbacks & Live Campus Demo
+        </p>
+
+        <div class="presenter-box">
+          <div style="font-size: 11px; font-weight: 700; color: #60a5fa; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px;">
+            Project Presenters & Evaluation Details
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+              <div class="presenter-name">1. N Kalpana</div>
+              <div class="presenter-meta">Roll Number: <strong>20241cdv0043</strong></div>
+            </div>
+            <div>
+              <div class="presenter-name">2. Poornima L</div>
+              <div class="presenter-meta">Roll Number: <strong>20241cdv0045</strong></div>
+            </div>
+          </div>
+          <div style="margin-top: 14px; font-size: 13px; color: #38bdf8; font-weight: 600;">
+            🌐 Live Deployment: https://campusmate-presidency.pages.dev/
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: PROJECT OVERVIEW -->
+    <div class="slide" data-slide="2">
+      <div class="slide-header">
+        <div class="slide-category">Section 1 • Problem Context</div>
+        <h2 class="slide-title">1. Project Overview & Motivation</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">The Campus Challenge</div>
+          <div class="card-badge">Institutional Scale</div>
+          <ul class="card-list">
+            <li>Presidency University spans 65+ acres with over 80 programs across 8 academic schools.</li>
+            <li>Admissions seasons generate tens of thousands of repetitive inquiries on fees, cutoff scores, and transport.</li>
+            <li>Important information is scattered across deep prospectus PDFs and departmental pages.</li>
+            <li>Administrative phone lines and admission offices face severe congestion.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Why Generic AI Fails</div>
+          <div class="card-badge">Hallucination Risk</div>
+          <ul class="card-list">
+            <li>Public LLMs invent non-existent fee figures, misleading deadlines, or false eligibility rules.</li>
+            <li>Higher education regulations require strict statute compliance and zero hallucinations.</li>
+            <li>Generic bots cannot provide verified official links or physical campus waypoint directions.</li>
+            <li>High latency and dependency on third-party cloud APIs lead to unexpected downtime.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Our Solution Objective</div>
+          <div class="card-badge">Target Outcome</div>
+          <ul class="card-list">
+            <li>Design and deploy a zero-latency, zero-hallucination FAQ Chatbot for Presidency University.</li>
+            <li>Ground answers strictly in an approved 265-record sample knowledge base.</li>
+            <li>Equip engine with intent preprocessing, typo tolerance, multi-turn follow-ups, and safe fallbacks.</li>
+            <li>Deploy live on Cloudflare Pages edge network for worldwide accessibility.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: SYSTEM ARCHITECTURE -->
+    <div class="slide" data-slide="3">
+      <div class="slide-header">
+        <div class="slide-category">Section 2 • System Design</div>
+        <h2 class="slide-title">2. System Architecture & Cloud Tech Stack</h2>
+      </div>
+      <div class="grid-4">
+        <div class="card">
+          <div class="card-title">Cloud Edge Layer</div>
+          <div class="card-badge">Cloudflare Pages</div>
+          <ul class="card-list">
+            <li>Global edge network deployment with sub-30ms latency.</li>
+            <li>Automated SSL/TLS certificate termination.</li>
+            <li>SPA client-side routing fallback rules.</li>
+            <li>High availability with 100% uptime SLA.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Frontend Framework</div>
+          <div class="card-badge">React 19 + Vite 8</div>
+          <ul class="card-list">
+            <li>Single Page Application architecture with sub-second Vite builds.</li>
+            <li>Tailwind CSS v4 with custom dark mode class variants.</li>
+            <li>Lucide React iconography.</li>
+            <li>Zero heavy external runtime dependencies.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">NLP Retrieval Engine</div>
+          <div class="card-badge">In-Memory TF-IDF</div>
+          <ul class="card-list">
+            <li>Client-side vector space scoring with zero API costs.</li>
+            <li>Cosine similarity ranking algorithm.</li>
+            <li>Levenshtein distance matrix for typo correction.</li>
+            <li>Contextual conversational entity memory.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Interaction Suite</div>
+          <div class="card-badge">UX & Navigation</div>
+          <ul class="card-list">
+            <li>Web Speech API for continuous speech-to-text queries.</li>
+            <li>10-waypoint SVG Interactive Campus Map.</li>
+            <li>Global Ctrl+K Quick Search modal.</li>
+            <li>Plain-text transcript download.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: SAMPLE KNOWLEDGE BASE -->
+    <div class="slide" data-slide="4">
+      <div class="slide-header">
+        <div class="slide-category">Section 3 • Curated Data Repository</div>
+        <h2 class="slide-title">3. Approved Sample Knowledge Base Design</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Academic Programs & Specializations (64 FAQs)</div>
+          <div class="card-badge">8 Schools Covered</div>
+          <ul class="card-list">
+            <li><strong>School of Engineering:</strong> B.Tech CSE Core, DevOps, AI & ML, Cyber Security, Data Science.</li>
+            <li><strong>School of Management:</strong> MBA (Finance, Marketing, HR, Business Analytics), BBA Aviation.</li>
+            <li><strong>School of Law:</strong> BCI-approved 5-Year Integrated BA LL.B, BBA LL.B, B.Com LL.B.</li>
+            <li><strong>Design, CA & Health:</strong> B.Des, BCA/MCA, and Allied Health Sciences.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Admissions & Transparent Fee Structures (48 FAQs)</div>
+          <div class="card-badge">Zero Ambiguity</div>
+          <ul class="card-list">
+            <li><strong>Entrance Criteria:</strong> KCET, COMEDK, PUALT, JEE, CLAT, and CAT cutoff criteria.</li>
+            <li><strong>Exact Fees:</strong> B.Tech CSE Core (₹2.6L/yr), CSE DevOps (₹2.75L/yr), MBA (₹3.5L/yr).</li>
+            <li><strong>Exam & Deposit:</strong> Detailed breakdown of caution deposits, exam fees, and uniform fees.</li>
+            <li><strong>5-Step Roadmap:</strong> Application → Entrance → Counseling → Verification → Enrollment.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Scholarships, Hostels & Transportation (52 FAQs)</div>
+          <div class="card-badge">Campus Living</div>
+          <ul class="card-list">
+            <li><strong>Merit Scholarships:</strong> Up to 50% tuition waiver for 90%+ scores in 12th/PUC.</li>
+            <li><strong>Hostels:</strong> Cauvery & Krishna blocks with AC/non-AC rooms and 4-meal daily mess.</li>
+            <li><strong>Commuter Transit:</strong> 50+ chartered bus routes across Greater Bengaluru.</li>
+            <li><strong>Amenities:</strong> Bank of Baroda ATM, Health Clinic, Central Food Court.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Placements & Campus Waypoints (101 FAQs)</div>
+          <div class="card-badge">Career & Directions</div>
+          <ul class="card-list">
+            <li><strong>Career Statistics:</strong> ₹13.58 LPA highest package, 97% overall placement rate.</li>
+            <li><strong>550+ Recruiters:</strong> Microsoft, Amazon, Cisco, Infosys, TCS, and Tech Mahindra.</li>
+            <li><strong>10 Campus Landmarks:</strong> Library, Cafeteria, Block A Admissions, Labs, Hostels.</li>
+            <li><strong>Integrated Map Routing:</strong> Automatic 'View on Map' buttons inside chat bubbles.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: INTENT RECOGNITION -->
+    <div class="slide" data-slide="5">
+      <div class="slide-header">
+        <div class="slide-category">Section 4 • Preprocessing Pipeline</div>
+        <h2 class="slide-title">4. Intent Recognition & Preprocessing Pipeline</h2>
+      </div>
+      <div class="grid-4">
+        <div class="card">
+          <div class="card-title">1. Cleaning & Tokens</div>
+          <div class="card-badge">Sanitization</div>
+          <ul class="card-list">
+            <li>Case normalization to lowercase.</li>
+            <li>Punctuation stripping.</li>
+            <li>Stopword removal eliminating conversational filler phrases ('can you tell me', 'please').</li>
+            <li>Token array generation for TF-IDF.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">2. Slang & Typo Map</div>
+          <div class="card-badge">Domain Dictionary</div>
+          <ul class="card-list">
+            <li><code>fess</code> → <code>fee</code></li>
+            <li><code>colg</code>/<code>clg</code> → <code>college</code></li>
+            <li><code>univercity</code> → <code>university</code></li>
+            <li><code>presidancy</code> → <code>presidency</code></li>
+            <li><code>cantin</code> → <code>cafeteria</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">3. Track Boost</div>
+          <div class="card-badge">Weight Multipliers</div>
+          <ul class="card-list">
+            <li>Applies 4x multiplier to specialization tags: <code>DevOps</code>, <code>AIML</code>, <code>Robotics</code>.</li>
+            <li>Prevents specific inquiries from falling back to general CSE.</li>
+            <li>Ensures exact match precision.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">4. Location Intent</div>
+          <div class="card-badge">Waypoint Detector</div>
+          <ul class="card-list">
+            <li>Detects spatial intents ('where is', 'directions to', 'location').</li>
+            <li>Extracts campus landmark IDs.</li>
+            <li>Connects response to the interactive vector campus blueprint.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: RETRIEVAL ENGINE -->
+    <div class="slide" data-slide="6">
+      <div class="slide-header">
+        <div class="slide-category">Section 5 • Search Algorithm</div>
+        <h2 class="slide-title">5. Retrieval Engine & Relevance Matching</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">TF-IDF Vector Space Scoring</div>
+          <div class="card-badge">Vector Weighting</div>
+          <ul class="card-list">
+            <li><strong>Term Frequency (TF):</strong> Evaluates keyword importance inside candidate FAQ questions.</li>
+            <li><strong>Inverse Document Frequency (IDF):</strong> Penalizes ubiquitous terms appearing in all documents.</li>
+            <li>Computes token relevance vector in &lt;5ms runtime.</li>
+            <li>Zero server roundtrips or API call latencies.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Cosine Similarity & Fuzzy Matching</div>
+          <div class="card-badge">Relevance Formula</div>
+          <ul class="card-list">
+            <li>Calculates normalized dot-product cosine angle between query and question vectors.</li>
+            <li>Exact phrase match boost grants an automatic +0.35 relevance premium.</li>
+            <li>Levenshtein distance matrix calculates minimum character edits for misspelled terms.</li>
+            <li>Ensures robust answers even with partial words.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Contextual Multi-Turn Memory</div>
+          <div class="card-badge">Conversational AI</div>
+          <ul class="card-list">
+            <li>Maintains active entity context across user turns.</li>
+            <li>Turn 1: <em>'What is the fee for B.Tech CSE DevOps?'</em></li>
+            <li>Turn 2: <em>'What about its placements?'</em></li>
+            <li>Engine inherits <em>'CSE DevOps'</em> entity and retrieves DevOps-specific placement records.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: FALLBACK STRATEGY -->
+    <div class="slide" data-slide="7">
+      <div class="slide-header">
+        <div class="slide-category">Section 6 • Trust & Anti-Hallucination</div>
+        <h2 class="slide-title">6. Fallback Response Strategy</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Confidence Threshold Guardrail</div>
+          <div class="card-badge">Strict Cutoff (&lt; 0.15)</div>
+          <ul class="card-list">
+            <li>Similarity scores below 0.15 immediately divert queries to the fallback handler.</li>
+            <li>Guarantees zero hallucinated fees, fake deadlines, or inaccurate eligibility.</li>
+            <li>Transparently clarifies that the inquiry is outside the approved FAQ knowledge base.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Official Human Handoff Contacts</div>
+          <div class="card-badge">Verified Department Routes</div>
+          <ul class="card-list">
+            <li><strong>Admissions Email:</strong> admissions@presidencyuniversity.in</li>
+            <li><strong>Official Telephone:</strong> +91 90220 92222 (9:00 AM – 5:00 PM IST)</li>
+            <li>Direct link to the official university portal: <strong>presidencyuniversity.in</strong></li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Verified Source Badges & Citations</div>
+          <div class="card-badge">Institutional Trust</div>
+          <ul class="card-list">
+            <li>Every answer retrieved displays a green 'Verified University Information' badge.</li>
+            <li>Provides direct hyperlink to the relevant official university website section.</li>
+            <li>Displays last verified date for maximum administrative accountability.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Clickable Suggestion Chips</div>
+          <div class="card-badge">Smart Re-Engagement</div>
+          <ul class="card-list">
+            <li>Fallback responses include chips for popular verified college FAQs:</li>
+            <li>• 'What is the fee structure for B.Tech CSE?'</li>
+            <li>• 'What scholarships are offered for 90%+ scores?'</li>
+            <li>• 'Where is the main cafeteria located on campus?'</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: INTERACTIVE MAP -->
+    <div class="slide" data-slide="8">
+      <div class="slide-header">
+        <div class="slide-category">Section 7 • Physical Landmark Guidance</div>
+        <h2 class="slide-title">7. Interactive Campus Navigation & Mapping</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">Vector SVG Blueprint</div>
+          <div class="card-badge">65-Acre Layout</div>
+          <ul class="card-list">
+            <li>High-resolution vector schematic of Presidency University Rajanakunte campus.</li>
+            <li>Light and dark mode compatibility with high contrast landmark nodes.</li>
+            <li>Filtered by Academic, Living, Admin, Labs, Sports, and Transit categories.</li>
+            <li>Pulsing active pin markers for selected buildings.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">10 Interactive Waypoints</div>
+          <div class="card-badge">Key Landmarks</div>
+          <ul class="card-list">
+            <li>1. Central Library (Admin Block, 1st & 2nd Floor)</li>
+            <li>2. Main Cafeteria & Food Court (Central Courtyard)</li>
+            <li>3. Admission Office & Reception (Block A)</li>
+            <li>4. Engineering Block B & Computing Labs</li>
+            <li>5. Engineering Block C & Lecture Halls</li>
+            <li>6. Student Hostels (Cauvery & Krishna)</li>
+            <li>7. Robotics & Advanced AI Innovation Lab</li>
+            <li>8. Sports Arena & Indoor Gymnasium</li>
+            <li>9. Health Clinic & Bank of Baroda ATM</li>
+            <li>10. Campus Bus Terminal & Gate 1</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Chatbot & GPS Integration</div>
+          <div class="card-badge">Visual Bridge</div>
+          <ul class="card-list">
+            <li>Assistant location answers embed a '🗺️ View on Interactive Campus Map' button.</li>
+            <li>Step-by-step walking directions calculated from Main Campus Gate.</li>
+            <li>External Google Maps button targeted directly at official GPS coordinates.</li>
+            <li>'Ask AI About This Place' button embedded directly inside the map modal.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: UI/UX & DARK MODE -->
+    <div class="slide" data-slide="9">
+      <div class="slide-header">
+        <div class="slide-category">Section 8 • User Experience</div>
+        <h2 class="slide-title">8. UI/UX Design, Dark Mode & Responsiveness</h2>
+      </div>
+      <div class="grid-4">
+        <div class="card">
+          <div class="card-title">Persistent Dark Mode</div>
+          <div class="card-badge">Theme Toggle</div>
+          <ul class="card-list">
+            <li>Tailwind v4 custom variant: <code>@custom-variant dark</code>.</li>
+            <li>Persistent theme stored in <code>localStorage</code>.</li>
+            <li>Auto-switches Presidency crest to official white logo on dark mode.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Speech-to-Text</div>
+          <div class="card-badge">Web Speech API</div>
+          <ul class="card-list">
+            <li>Real-time microphone input for natural speech voice queries.</li>
+            <li>Pulsing animated red audio indicator while listening.</li>
+            <li>Hands-free mobile interaction.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Quick Search (Ctrl+K)</div>
+          <div class="card-badge">Instant Finder</div>
+          <ul class="card-list">
+            <li>Global keyboard shortcut modal.</li>
+            <li>Instant filtering across all 265 Q&A titles.</li>
+            <li>Direct routing to matching university pages.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Input Reliability</div>
+          <div class="card-badge">Mobile Responsive</div>
+          <ul class="card-list">
+            <li>Duplicate submit prevention while processing.</li>
+            <li>Responsive sliding mobile drawer navigation.</li>
+            <li>Zero viewport overflow on mobile screens.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 10: DEMO & TESTS -->
+    <div class="slide" data-slide="10">
+      <div class="slide-header">
+        <div class="slide-category">Section 9 • Verification</div>
+        <h2 class="slide-title">9. Live Demonstration & Test Scenarios</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">Test 1: Specific Track Fees</div>
+          <div class="card-badge">Exact Match Scoring</div>
+          <ul class="card-list">
+            <li><strong>Query:</strong> <em>'What is the fee structure for B.Tech CSE DevOps?'</em></li>
+            <li><strong>Test:</strong> Verifies 4x specialization boost for 'DevOps'.</li>
+            <li><strong>Output:</strong> Returns exact ₹2,75,000/yr tuition with verified citation link.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Test 2: Slang & Follow-Up</div>
+          <div class="card-badge">Normalization & Memory</div>
+          <ul class="card-list">
+            <li><strong>Turn 1:</strong> <em>'what is the fess of cse in presidancy colg'</em> → Normalizes typos; returns CSE tuition.</li>
+            <li><strong>Turn 2:</strong> <em>'what about its placements?'</em> → Retains context; displays ₹13.58 LPA highest package and 550+ recruiters.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Test 3: Location & Fallback</div>
+          <div class="card-badge">Navigation & Safety</div>
+          <ul class="card-list">
+            <li><strong>Location:</strong> <em>'Where is the cafeteria located?'</em> → Returns floor directions + interactive map button.</li>
+            <li><strong>Fallback:</strong> <em>'Who won the FIFA World Cup?'</em> → Safely rejected; shows official contacts & suggestion chips.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 11: CONTRIBUTIONS -->
+    <div class="slide" data-slide="11">
+      <div class="slide-header">
+        <div class="slide-category">Section 10 • Team Roles</div>
+        <h2 class="slide-title">10. Division of Work & Team Contributions</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card" style="border-left: 4px solid var(--blue);">
+          <div class="card-title" style="font-size: 18px;">N Kalpana</div>
+          <div class="card-badge" style="font-size: 12px;">Roll Number: 20241cdv0043</div>
+          <ul class="card-list" style="font-size: 13px; line-height: 1.7;">
+            <li><strong>Knowledge Base Engineering:</strong> Curated and structured 265 verified Q&A pairs from official prospectuses across 8 schools.</li>
+            <li><strong>AI Retrieval Engine Development:</strong> Implemented TF-IDF token weighting and Cosine Similarity vector space matching.</li>
+            <li><strong>NLP Preprocessing:</strong> Built student slang and typo normalization dictionary (<code>fess</code>, <code>colg</code>, <code>presidancy</code>).</li>
+            <li><strong>Contextual Follow-Up Memory:</strong> Engineered multi-turn conversational entity tracker for pronoun queries.</li>
+            <li><strong>Cloud Deployment:</strong> Configured Cloudflare Pages edge build pipelines and SPA routing rules.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="border-left: 4px solid var(--green);">
+          <div class="card-title" style="font-size: 18px;">Poornima L</div>
+          <div class="card-badge" style="font-size: 12px;">Roll Number: 20241cdv0045</div>
+          <ul class="card-list" style="font-size: 13px; line-height: 1.7;">
+            <li><strong>Interactive Campus Navigation:</strong> Designed the 65-acre vector SVG campus blueprint with 10 pulsing waypoints.</li>
+            <li><strong>Navigation Deep-Linking:</strong> Integrated walking directions from Main Gate and chatbot-to-map action buttons.</li>
+            <li><strong>UI/UX Design & Theming:</strong> Implemented persistent Dark / Light mode toggle with <code>localStorage</code> state.</li>
+            <li><strong>Voice Interaction:</strong> Integrated Web Speech API for real-time speech-to-text queries.</li>
+            <li><strong>Anti-Hallucination Guardrails:</strong> Configured confidence threshold cutoff (&lt; 0.15) and human handoff routes.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 12: CONCLUSION -->
+    <div class="slide slide-dark" data-slide="12">
+      <div style="margin-top: 40px;">
+        <div style="font-size: 13px; font-weight: 700; color: #93c5fd; letter-spacing: 2px; text-transform: uppercase;">
+          Project Summary & Final Evaluation
+        </div>
+        <h2 style="font-size: 38px; font-weight: 800; color: white; margin: 16px 0 16px; line-height: 1.2;">
+          A Reliable, Zero-Latency AI Assistant for Higher Education
+        </h2>
+        <div style="font-size: 16px; color: #e2e8f0; line-height: 1.7; max-width: 900px; margin-bottom: 24px;">
+          • Successfully engineered and deployed a verified College FAQ Chatbot for Presidency University Bengaluru.<br>
+          • 100% verified answers across 265 records with zero hallucinations, verified citations, and official human handoffs.<br>
+          • Features interactive SVG campus navigation, speech-to-text voice input, and persistent dark mode.<br>
+          • High performance live edge deployment on Cloudflare Pages with sub-second response times.
+        </div>
+
+        <div style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(59, 130, 246, 0.4); border-radius: 12px; padding: 16px 24px; display: inline-block;">
+          <div style="font-size: 16px; font-weight: 700; color: #38bdf8;">
+            🌐 Live Project Demo: <a href="https://campusmate-presidency.pages.dev/" target="_blank" style="color: #60a5fa; text-decoration: underline;">https://campusmate-presidency.pages.dev/</a>
+          </div>
+        </div>
+
+        <div style="margin-top: 24px; font-size: 20px; font-weight: 700; color: var(--gold);">
+          Thank You! We Welcome Questions & Evaluation Feedback.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PRESENTATION CONTROLS -->
+  <div class="controls">
+    <div>
+      Slide <span id="currentSlideNum">1</span> of 12 &nbsp;|&nbsp; 
+      Presenters: <strong>N Kalpana</strong> (20241cdv0043) & <strong>Poornima L</strong> (20241cdv0045)
+    </div>
+    <div class="btn-group">
+      <button class="btn" id="prevBtn" onclick="prevSlide()">← Previous</button>
+      <button class="btn" id="nextBtn" onclick="nextSlide()">Next →</button>
+      <button class="btn" onclick="toggleFullScreen()">⛶ Fullscreen</button>
+      <button class="btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+    </div>
+  </div>
+
+  <script>
+    let currentSlide = 1;
+    const totalSlides = 12;
+
+    function showSlide(num) {
+      if (num < 1) num = 1;
+      if (num > totalSlides) num = totalSlides;
+      currentSlide = num;
+
+      document.querySelectorAll('.slide').forEach((slide, idx) => {
+        if (idx + 1 === currentSlide) {
+          slide.classList.add('active');
+        } else {
+          slide.classList.remove('active');
+        }
+      });
+
+      document.getElementById('currentSlideNum').innerText = currentSlide;
+      document.getElementById('prevBtn').disabled = currentSlide === 1;
+      document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+    }
+
+    function nextSlide() {
+      showSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      showSlide(currentSlide - 1);
+    }
+
+    function toggleFullScreen() {
+      const elem = document.getElementById("slideDeck");
+      if (!document.fullscreenElement) {
+        elem.requestFullscreen().catch(err => {
+          alert(`Error attempting to enable fullscreen: ${err.message}`);
+        });
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        prevSlide();
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleFullScreen();
+      }
+    });
+
+    showSlide(1);
+  </script>
+</body>
+</html>
